@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Form Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Dynamic Form Builder</h1>
+            <div class="header-actions">
+                <button class="btn-icon" id="themeToggle" title="Toggle Theme">🌓</button>
+                <button class="btn-secondary" id="exportJson">Export JSON</button>
+                <button class="btn-secondary" id="exportHtml">Export HTML</button>
+                <button class="btn-secondary" id="saveForm">Save Form</button>
+                <button class="btn-secondary" id="loadForm">Load Form</button>
+                <button class="btn-primary" id="previewForm">Preview Form</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Field Types -->
+            <aside class="sidebar">
+                <h2>Field Types</h2>
+                <div class="field-types">
+                    <button class="field-btn" data-type="text">
+                        <span class="icon">📝</span>
+                        <span>Text Input</span>
+                    </button>
+                    <button class="field-btn" data-type="email">
+                        <span class="icon">📧</span>
+                        <span>Email</span>
+                    </button>
+                    <button class="field-btn" data-type="number">
+                        <span class="icon">🔢</span>
+                        <span>Number</span>
+                    </button>
+                    <button class="field-btn" data-type="password">
+                        <span class="icon">🔒</span>
+                        <span>Password</span>
+                    </button>
+                    <button class="field-btn" data-type="textarea">
+                        <span class="icon">📄</span>
+                        <span>Textarea</span>
+                    </button>
+                    <button class="field-btn" data-type="select">
+                        <span class="icon">📋</span>
+                        <span>Select</span>
+                    </button>
+                    <button class="field-btn" data-type="radio">
+                        <span class="icon">🔘</span>
+                        <span>Radio</span>
+                    </button>
+                    <button class="field-btn" data-type="checkbox">
+                        <span class="icon">☑️</span>
+                        <span>Checkbox</span>
+                    </button>
+                    <button class="field-btn" data-type="date">
+                        <span class="icon">📅</span>
+                        <span>Date</span>
+                    </button>
+                    <button class="field-btn" data-type="time">
+                        <span class="icon">⏰</span>
+                        <span>Time</span>
+                    </button>
+                    <button class="field-btn" data-type="datetime-local">
+                        <span class="icon">📆</span>
+                        <span>DateTime</span>
+                    </button>
+                    <button class="field-btn" data-type="tel">
+                        <span class="icon">📞</span>
+                        <span>Phone</span>
+                    </button>
+                    <button class="field-btn" data-type="url">
+                        <span class="icon">🔗</span>
+                        <span>URL</span>
+                    </button>
+                    <button class="field-btn" data-type="file">
+                        <span class="icon">📎</span>
+                        <span>File Upload</span>
+                    </button>
+                    <button class="field-btn" data-type="color">
+                        <span class="icon">🎨</span>
+                        <span>Color Picker</span>
+                    </button>
+                    <button class="field-btn" data-type="range">
+                        <span class="icon">🎚️</span>
+                        <span>Range Slider</span>
+                    </button>
+                    <button class="field-btn" data-type="month">
+                        <span class="icon">📅</span>
+                        <span>Month</span>
+                    </button>
+                    <button class="field-btn" data-type="week">
+                        <span class="icon">📆</span>
+                        <span>Week</span>
+                    </button>
+                    <button class="field-btn" data-type="submit">
+                        <span class="icon">✅</span>
+                        <span>Submit Button</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Center Panel - Form Builder -->
+            <main class="builder-area">
+                <div class="builder-header">
+                    <h2>Form Builder</h2>
+                    <button class="btn-danger" id="clearForm">Clear All</button>
+                </div>
+                <div class="form-canvas" id="formCanvas">
+                    <div class="empty-state">
+                        <span class="empty-icon">📋</span>
+                        <p>Click on a field type to add it to your form</p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel - Live Preview -->
+            <aside class="preview-panel">
+                <h2>Live Preview</h2>
+                <div class="preview-container" id="previewContainer">
+                    <div class="empty-state">
+                        <span class="empty-icon">👁️</span>
+                        <p>Your form preview will appear here</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modal for Field Editing -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Field</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Label</label>
+                    <input type="text" id="editLabel" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Placeholder</label>
+                    <input type="text" id="editPlaceholder" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="editRequired">
+                        <span>Required Field</span>
+                    </label>
+                </div>
+                <div class="form-group" id="optionsGroup" style="display: none;">
+                    <label>Options (one per line)</label>
+                    <textarea id="editOptions" class="form-control" rows="4"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelEdit">Cancel</button>
+                <button class="btn-primary" id="saveEdit">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Preview -->
+    <div class="modal" id="previewModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Form Preview</h3>
+                <button class="modal-close" id="closePreview">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="previewFormElement" class="preview-form"></form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closePreviewBtn">Close</button>
+                <button class="btn-primary" id="submitPreview">Submit (Test)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for JSON Export -->
+    <div class="modal" id="jsonModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Form JSON</h3>
+                <button class="modal-close" id="closeJson">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="jsonOutput" class="code-output" readonly></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeJsonBtn">Close</button>
+                <button class="btn-primary" id="copyJson">Copy to Clipboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for HTML Export -->
+    <div class="modal" id="htmlModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Form HTML</h3>
+                <button class="modal-close" id="closeHtml">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="htmlOutput" class="code-output" readonly></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeHtmlBtn">Close</button>
+                <button class="btn-primary" id="copyHtml">Copy to Clipboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
